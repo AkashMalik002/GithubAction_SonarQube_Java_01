@@ -1,5 +1,9 @@
 name: Workflow to build mutiple job run
-on: workflow_dispatch      # push
+on: 
+ workflow_dispatch:      # push
+ push:
+    branches:
+      - main
 jobs:
  jobs_maven:
    runs-on: ubuntu-latest
