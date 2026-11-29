@@ -1,41 +1,47 @@
 name: Workflow to build mutiple job run
-on: 
- workflow_dispatch:      # push
- push:
+
+on:
+  workflow_dispatch:
+  push:
     branches:
       - main
+
 jobs:
- jobs_maven:
-   runs-on: ubuntu-latest
-   steps:
-     - name: checkout the code on runner VM
-       uses: actions/checkout@v4
-     - name: Setup Java
-       uses: actions/setup-java@v4
-       with:
-         java-version: '21'
-         distribution: 'temurin'
-     - name: Build the code using maven
-       run: mvn clean install
- jobs_sonnar:
-   runs-on: ubuntu-latest
-   steps:
-     - name: checkout the code on the runner VM
-       uses: actions/checkout@v4
-     - name: Setup Java
-       uses: actions/setup-java@v4
-       with:
-         java-version: '21'
-         distribution: 'temurin'
-     - name: Code Coverage using sonarqube
-       run: >
+  jobs_maven:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout the code on runner VM
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Build the code using maven
+        run: mvn -B clean install
+
+  jobs_sonnar:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: checkout the code on the runner VM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Code Coverage using sonarqube
+        run: >
           mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=sonar-githubactio
-          -Dsonar.projectKey=sonar-githubactio_maven-githubactions 
-   env:
-       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-       # GITHUB_TOKEN: Automatically generated token for GitHub API authentication (with limited scope).
-       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN}}
+          -Dsonar.projectKey=sonar-githubactio_maven-githubactions
+          -Dsonar.token=$SONAR_TOKEN
        
+# GITHUB_TOKEN: Automatically generated token for GitHub API authentication (with limited scope)
 # run: mvn -B verify sonar:sonar -Dsonar.projectKey=githubaction-sonarqube_sonarqube-action-project -Dsonar.organization=githubaction-sonarqube -Dsonar.host.url=https://sonarcloud.io -Dsonar.token=$SONAR_TOKEN
