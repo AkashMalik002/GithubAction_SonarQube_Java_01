@@ -25,10 +25,10 @@ jobs:
          distribution: 'temurin'
      - name: Code Coverage using sonarqube
        run: >
-          mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=sonar-githubactio
-          -Dsonar.projectKey=sonar-githubactio_maven-githubactions  
+          -Dsonar.projectKey=sonar-githubactio_maven-githubactions 
    env:
        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
        # GITHUB_TOKEN: Automatically generated token for GitHub API authentication (with limited scope).
